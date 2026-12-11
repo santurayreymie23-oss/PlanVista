@@ -10,12 +10,9 @@ import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
   { label: "Home", href: "/" },
-  { label: "About", href: "/#about" },
-  { label: "Features", href: "/#features" },
-  { label: "How It Works", href: "/#how-it-works" },
   { label: "Gallery", href: "/inspirations" },
-  { label: "Pricing", href: "/pricing" },
-  { label: "Contact", href: "/contact" },
+  { label: "Features", href: "/#features" },
+  { label: "Contacts", href: "/contact" },
 ];
 
 export function Navbar() {

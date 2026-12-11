@@ -39,6 +39,37 @@ export default async function ContactPage({
                   Questions about creating an account, proposed plans, or upcoming
                   MirrorAR capabilities.
                 </CardDescription>
+                <div className="mt-3 space-y-1.5 text-sm text-obsidian">
+                  <p>
+                    Email:{" "}
+                    <a
+                      href="mailto:planvista.3@gmail.com"
+                      className="font-medium underline underline-offset-2 hover:text-bronze-dark"
+                    >
+                      planvista.3@gmail.com
+                    </a>
+                  </p>
+                  <p>
+                    Phone:{" "}
+                    <a
+                      href="tel:09676922285"
+                      className="font-medium underline underline-offset-2 hover:text-bronze-dark"
+                    >
+                      09676922285
+                    </a>
+                  </p>
+                  <p>
+                    Facebook:{" "}
+                    <a
+                      href="https://www.facebook.com/profile.php?id=61597399801757"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium underline underline-offset-2 hover:text-bronze-dark"
+                    >
+                      PlanVista on Facebook
+                    </a>
+                  </p>
+                </div>
               </CardHeader>
             </Card>
 

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Mail, MapPin, Instagram, Facebook, Linkedin } from "lucide-react";
+import { Mail, Phone, MapPin, Instagram, Facebook, Linkedin } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { Container } from "@/components/ui/container";
 
@@ -48,9 +48,21 @@ export function Footer() {
             <div className="mt-1 space-y-2 text-xs text-slate">
               <p className="flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 text-bronze-dark shrink-0" />
-                <Link href="/contact" className="hover:text-obsidian underline underline-offset-2">
-                  hello@planvista.ph
-                </Link>
+                <a
+                  href="mailto:planvista.3@gmail.com"
+                  className="hover:text-obsidian underline underline-offset-2"
+                >
+                  planvista.3@gmail.com
+                </a>
+              </p>
+              <p className="flex items-center gap-2">
+                <Phone className="h-3.5 w-3.5 text-bronze-dark shrink-0" />
+                <a
+                  href="tel:09676922285"
+                  className="hover:text-obsidian underline underline-offset-2"
+                >
+                  09676922285
+                </a>
               </p>
               <p className="flex items-center gap-2">
                 <MapPin className="h-3.5 w-3.5 text-bronze-dark shrink-0" />
@@ -66,13 +78,15 @@ export function Footer() {
               >
                 <Instagram className="h-4 w-4" />
               </Link>
-              <Link
-                href="/contact"
-                aria-label="Contact PlanVista regarding Facebook"
+              <a
+                href="https://www.facebook.com/profile.php?id=61597399801757"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="PlanVista Facebook Page"
                 className="flex h-9 w-9 items-center justify-center rounded-full border border-sand bg-alabaster text-slate transition-colors hover:border-obsidian hover:text-obsidian"
               >
                 <Facebook className="h-4 w-4" />
-              </Link>
+              </a>
               <Link
                 href="/contact"
                 aria-label="Contact PlanVista regarding LinkedIn"
