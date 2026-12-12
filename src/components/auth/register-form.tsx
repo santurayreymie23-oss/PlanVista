@@ -1,3 +1,4 @@
+
 "use client";
 
 import * as React from "react";
@@ -18,6 +19,7 @@ export function RegisterForm({
   initialTheme?: string;
 }) {
   const router = useRouter();
+
   const [values, setValues] = React.useState<RegisterValues>({
     fullName: "",
     email: "",
@@ -25,16 +27,24 @@ export function RegisterForm({
     role: "planner",
     companyName: "",
   });
-  const [errors, setErrors] = React.useState<Partial<Record<keyof RegisterValues, string[]>>>({});
+
+  const [errors, setErrors] = React.useState<
+    Partial<Record<keyof RegisterValues, string[]>>
+  >({});
+
   const [serverError, setServerError] = React.useState<string | null>(null);
   const [loading, setLoading] = React.useState(false);
-  const [needsEmailConfirmation, setNeedsEmailConfirmation] = React.useState(false);
+  const [needsEmailConfirmation, setNeedsEmailConfirmation] =
+    React.useState(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
     setServerError(null);
+    setErrors({});
 
     const parsed = registerSchema.safeParse(values);
+
     if (!parsed.success) {
       setErrors(parsed.error.flatten().fieldErrors);
       return;
@@ -42,18 +52,30 @@ export function RegisterForm({
 
     if (!supabaseReady) {
       setServerError(
-        "Supabase is not configured yet. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local."
+        "Supabase is not configured. Please configure NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in your Netlify environment variables."
       );
       return;
     }
 
     setLoading(true);
+
     try {
       const supabase = createClient();
+
+      // Automatically uses the current domain:
+      // Netlify in production, localhost during local development.
+      const emailRedirectTo = new URL(
+        "/auth/confirm",
+        window.location.origin
+      ).toString();
+
       const { data, error } = await supabase.auth.signUp({
         email: parsed.data.email,
         password: parsed.data.password,
+
         options: {
+          emailRedirectTo,
+
           data: {
             full_name: parsed.data.fullName,
             role: parsed.data.role,
@@ -71,13 +93,18 @@ export function RegisterForm({
         const nextUrl = initialTheme
           ? `/dashboard/projects/new?theme=${encodeURIComponent(initialTheme)}`
           : "/dashboard";
+
         router.push(nextUrl);
         router.refresh();
       } else {
         setNeedsEmailConfirmation(true);
       }
-    } catch {
-      setServerError("Unable to create account right now. Please try again.");
+    } catch (error) {
+      console.error("Registration error:", error);
+
+      setServerError(
+        "Unable to create your account right now. Please try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -85,17 +112,26 @@ export function RegisterForm({
 
   if (needsEmailConfirmation) {
     return (
-      <div role="status" className="text-center py-4">
+      <div role="status" className="py-4 text-center">
         <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-bronze/15 text-bronze-dark">
           <CheckCircle2 className="h-6 w-6" />
         </div>
+
         <h2 className="mt-4 font-serif text-2xl font-semibold text-obsidian">
           Check Your Email
         </h2>
+
         <p className="mt-2 text-sm leading-relaxed text-slate">
-          We sent a confirmation link to <strong className="text-obsidian">{values.email}</strong>.
-          Confirm your email address to sign in to your PlanVista workspace.
+          We sent a confirmation link to{" "}
+          <strong className="text-obsidian">{values.email}</strong>.
+          Please open the email and confirm your address to activate your
+          PlanVista account.
         </p>
+
+        <p className="mt-3 text-xs text-slate">
+          If you cannot find the email, check your spam folder.
+        </p>
+
         <Link
           href="/login"
           className="mt-6 inline-block text-xs font-semibold text-obsidian underline underline-offset-4 hover:text-bronze-dark"
@@ -108,16 +144,19 @@ export function RegisterForm({
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      {/* Account Type */}
       <div>
         <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-obsidian">
           Account Type
         </span>
+
         <div className="grid grid-cols-2 gap-2.5">
           {[
             { value: "planner", label: "Event Planner" },
             { value: "individual", label: "Personal Host" },
           ].map((opt) => {
             const active = values.role === opt.value;
+
             return (
               <button
                 key={opt.value}
@@ -130,7 +169,7 @@ export function RegisterForm({
                 }
                 aria-pressed={active}
                 className={cn(
-                  "rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze",
+                  "cursor-pointer rounded-xl border px-3 py-2.5 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bronze",
                   active
                     ? "border-obsidian bg-obsidian text-ivory"
                     : "border-sand bg-ivory text-slate hover:text-obsidian"
@@ -143,6 +182,7 @@ export function RegisterForm({
         </div>
       </div>
 
+      {/* Full Name */}
       <div>
         <label
           htmlFor="register-name"
@@ -150,6 +190,7 @@ export function RegisterForm({
         >
           Full Name
         </label>
+
         <Input
           id="register-name"
           type="text"
@@ -162,12 +203,16 @@ export function RegisterForm({
           }}
           hasError={Boolean(errors.fullName)}
         />
-        {errors.fullName?.[0] ? (
-          <p className="mt-1 text-xs text-red-600">{errors.fullName[0]}</p>
-        ) : null}
+
+        {errors.fullName?.[0] && (
+          <p className="mt-1 text-xs text-red-600">
+            {errors.fullName[0]}
+          </p>
+        )}
       </div>
 
-      {values.role === "planner" ? (
+      {/* Company Name */}
+      {values.role === "planner" && (
         <div>
           <label
             htmlFor="register-company"
@@ -175,18 +220,23 @@ export function RegisterForm({
           >
             Studio / Company Name (Optional)
           </label>
+
           <Input
             id="register-company"
             type="text"
             placeholder="Atelier Events Studio"
             value={values.companyName ?? ""}
             onChange={(e) =>
-              setValues((p) => ({ ...p, companyName: e.target.value }))
+              setValues((p) => ({
+                ...p,
+                companyName: e.target.value,
+              }))
             }
           />
         </div>
-      ) : null}
+      )}
 
+      {/* Email Address */}
       <div>
         <label
           htmlFor="register-email"
@@ -194,6 +244,7 @@ export function RegisterForm({
         >
           Email Address
         </label>
+
         <Input
           id="register-email"
           type="email"
@@ -206,11 +257,15 @@ export function RegisterForm({
           }}
           hasError={Boolean(errors.email)}
         />
-        {errors.email?.[0] ? (
-          <p className="mt-1 text-xs text-red-600">{errors.email[0]}</p>
-        ) : null}
+
+        {errors.email?.[0] && (
+          <p className="mt-1 text-xs text-red-600">
+            {errors.email[0]}
+          </p>
+        )}
       </div>
 
+      {/* Password */}
       <div>
         <label
           htmlFor="register-password"
@@ -218,6 +273,7 @@ export function RegisterForm({
         >
           Password
         </label>
+
         <Input
           id="register-password"
           type="password"
@@ -230,18 +286,32 @@ export function RegisterForm({
           }}
           hasError={Boolean(errors.password)}
         />
-        {errors.password?.[0] ? (
-          <p className="mt-1 text-xs text-red-600">{errors.password[0]}</p>
-        ) : null}
+
+        {errors.password?.[0] && (
+          <p className="mt-1 text-xs text-red-600">
+            {errors.password[0]}
+          </p>
+        )}
       </div>
 
-      {serverError ? (
-        <p role="alert" className="rounded-xl bg-red-50 p-3 text-xs text-red-700 border border-red-200">
+      {/* Server Error */}
+      {serverError && (
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700"
+        >
           {serverError}
         </p>
-      ) : null}
+      )}
 
-      <Button type="submit" variant="primary" size="lg" className="w-full" disabled={loading}>
+      {/* Submit Button */}
+      <Button
+        type="submit"
+        variant="primary"
+        size="lg"
+        className="w-full"
+        disabled={loading}
+      >
         {loading ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -252,9 +322,13 @@ export function RegisterForm({
         )}
       </Button>
 
-      <p className="text-center text-xs text-slate pt-2">
+      {/* Login Link */}
+      <p className="pt-2 text-center text-xs text-slate">
         Already have an account?{" "}
-        <Link href="/login" className="font-semibold text-obsidian underline underline-offset-4 hover:text-bronze-dark">
+        <Link
+          href="/login"
+          className="font-semibold text-obsidian underline underline-offset-4 hover:text-bronze-dark"
+        >
           Sign in
         </Link>
       </p>
